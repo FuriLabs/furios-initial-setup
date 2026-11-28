@@ -52,6 +52,7 @@ struct _PtWindow {
 
   GtkWidget           *accent_box;
 
+  CcNetworkList       *network_list;
   PtUpdateProgress    *update_progress;
   GtkWidget           *update_page;
   AdwBanner           *skip_updates_banner;
@@ -332,7 +333,7 @@ pt_window_update_skip_banner (PtWindow *self,
   if (!self->skip_updates_banner || !self->main_carousel)
     return;
 
-  if (self->update_progress && self->update_page && !self->updates_skipped) {
+  if (self->update_started && self->update_progress && self->update_page && !self->updates_skipped) {
     g_object_get (self->update_progress, "ready", &ready, NULL);
     page = adw_carousel_get_nth_page (self->main_carousel, page_index);
     show = !ready && page == self->update_page;
@@ -397,8 +398,20 @@ on_carousel_page_changed (AdwCarousel *carousel,
     }
   }
 
-  if (!self->update_started && adw_carousel_get_nth_page (carousel, index) == self->update_page)
-    pt_update_begin (self->update_progress);
+  if (!self->update_started && adw_carousel_get_nth_page (carousel, index) == self->update_page) {
+    gboolean connected = cc_network_list_has_wifi_connection (self->network_list);
+
+    gtk_widget_set_visible (GTK_WIDGET (self->update_progress), connected);
+    if (connected) {
+      pt_page_set_summary (PT_PAGE (self->update_page), _("Checking for updates"));
+      pt_page_set_explanation (PT_PAGE (self->update_page),
+                               _("Let’s make sure your FuriPhone is the best version of itself. This might take a couple of minutes."));
+      pt_update_begin (self->update_progress);
+    } else {
+      pt_page_set_summary (PT_PAGE (self->update_page), _("Updates"));
+      pt_page_set_explanation (PT_PAGE (self->update_page), _("Wi-Fi is required for updates."));
+    }
+  }
 
   pt_window_update_skip_banner (self, index);
 }
@@ -668,6 +681,7 @@ pt_window_class_init (PtWindowClass *klass)
   gtk_widget_class_set_template_from_resource (widget_class,
                                                "/io/furios/InitialSetup/ui/pt-window.ui");
   gtk_widget_class_bind_template_child (widget_class, PtWindow, main_carousel);
+  gtk_widget_class_bind_template_child (widget_class, PtWindow, network_list);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, update_page);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, update_progress);
   gtk_widget_class_bind_template_child (widget_class, PtWindow, accent_box);

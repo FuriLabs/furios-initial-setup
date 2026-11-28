@@ -256,6 +256,7 @@
                         <property name="widget">
                           <object class="PtUpdateProgress" id="update_progress">
                             <property name="valign">fill</property>
+                            <property name="visible">false</property>
                           </object>
                         </property>
                         <property name="image-uri">resource:///io/furios/InitialSetup/pages/update.svg</property>

@@ -741,3 +741,40 @@ cc_network_list_get_signal_indicator_picture (CcNetworkList *self)
   CcNetworkListPrivate *priv = cc_network_list_get_instance_private (self);
   return priv->signal_indicator_picture;
 }
+
+gboolean
+cc_network_list_has_wifi_connection (CcNetworkList *self)
+{
+  CcNetworkListPrivate *priv;
+  const GPtrArray *connections;
+  guint i;
+
+  g_return_val_if_fail (CC_IS_NETWORK_LIST (self), FALSE);
+
+  priv = cc_network_list_get_instance_private (self);
+  if (!priv->nm_client)
+    return FALSE;
+
+  connections = nm_client_get_active_connections (priv->nm_client);
+  for (i = 0; connections && i < connections->len; i++) {
+    NMActiveConnection *connection = g_ptr_array_index (connections, i);
+    const GPtrArray *devices = nm_active_connection_get_devices (connection);
+    guint j;
+
+    if (nm_active_connection_get_state (connection) != NM_ACTIVE_CONNECTION_STATE_ACTIVATED ||
+        g_strcmp0 (nm_active_connection_get_connection_type (connection),
+                   NM_SETTING_WIRELESS_SETTING_NAME) != 0)
+      continue;
+
+    for (j = 0; devices && j < devices->len; j++) {
+      NMDevice *device = g_ptr_array_index (devices, j);
+
+      if (NM_IS_DEVICE_WIFI (device) &&
+          nm_device_get_state (device) == NM_DEVICE_STATE_ACTIVATED &&
+          nm_device_wifi_get_mode (NM_DEVICE_WIFI (device)) == NM_802_11_MODE_INFRA)
+        return TRUE;
+    }
+  }
+
+  return FALSE;
+}
