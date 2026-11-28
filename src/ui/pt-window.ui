@@ -31,15 +31,6 @@
             <property name="orientation">vertical</property>
 
             <child>
-              <object class="AdwBanner" id="skip_updates_banner">
-                <property name="revealed">false</property>
-                <property name="title" translatable="true">Want to skip updates?</property>
-                <property name="button-label" translatable="true">Skip</property>
-                <signal name="button-clicked" handler="on_skip_updates_clicked"/>
-              </object>
-            </child>
-
-            <child>
               <object class="AdwHeaderBar">
                 <property name="title-widget">
                   <object class="AdwCarouselIndicatorDots">
@@ -54,6 +45,7 @@
 
             <child>
               <object class="GtkOverlay" id="carousel_overlay">
+                <property name="vexpand">true</property>
                 <child>
                   <object class="AdwCarousel" id="main_carousel">
                     <property name="margin-bottom">24</property>
@@ -254,9 +246,23 @@
                         <property name="summary" translatable="yes">Checking for updates</property>
                         <property name="explanation" translatable="yes">Let’s make sure your FuriPhone is the best version of itself. This might take a couple of minutes.</property>
                         <property name="widget">
-                          <object class="PtUpdateProgress" id="update_progress">
-                            <property name="valign">fill</property>
-                            <property name="visible">false</property>
+                          <object class="GtkBox">
+                            <property name="orientation">vertical</property>
+                            <property name="spacing">12</property>
+                            <child>
+                              <object class="PtUpdateProgress" id="update_progress">
+                                <property name="valign">fill</property>
+                                <property name="visible">false</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="AdwBanner" id="skip_updates_banner">
+                                <property name="revealed">false</property>
+                                <property name="title" translatable="true">Want to skip updates?</property>
+                                <property name="button-label" translatable="true">Skip</property>
+                                <signal name="button-clicked" handler="on_skip_updates_clicked"/>
+                              </object>
+                            </child>
                           </object>
                         </property>
                         <property name="image-uri">resource:///io/furios/InitialSetup/pages/update.svg</property>
